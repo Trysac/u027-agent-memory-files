@@ -8,8 +8,13 @@ Agent memory stored as Markdown files with JSON-valued frontmatter, ranked keywo
 
 ## Problem
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Coding agents and assistants often keep long-lived notes between sessions, and teams who build
+them usually end up with an ad-hoc folder of text files or an extra database. A loose folder has no
+schema, no search ranking and grows without bound; a database hides the notes from people who want
+to read or edit them by hand. This package stores each memory as one Markdown file with a small
+JSON-valued frontmatter, ranks keyword searches over titles, tags and bodies, writes an `INDEX.md`
+and merges old memories into per-tag summaries with a pluggable summarizer. It is a single-writer,
+local-folder store: there are no cross-process locks, no embeddings and no network access.
 
 ## Install
 
@@ -24,16 +29,30 @@ Requires Python 3.10 or newer. No runtime dependencies.
 ## Usage
 
 ```python
-import agent_memory_files
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
-# normalize() trims surrounding whitespace and lower-cases the text.
-print(agent_memory_files.normalize("  Hello World "))  # -> "hello world"
+from agent_memory_files import ConcatSummarizer, Memory, MemoryStore, compact
 
-# Blank input is rejected explicitly instead of returning an empty string.
-try:
-    agent_memory_files.normalize("   ")
-except ValueError as exc:
-    print(f"rejected: {exc}")
+now = datetime(2026, 11, 1, tzinfo=timezone.utc)
+old = now - timedelta(days=60)
+
+with tempfile.TemporaryDirectory() as tmp:
+    store = MemoryStore(Path(tmp), clock=lambda: now)
+    for i, title in enumerate(
+        ["Deploys are blue-green", "Deploys need approval", "Deploy on Tuesday"]
+    ):
+        store.save(Memory(f"deploy-{i}", title, "Team rule.", ("deploy",), old, old))
+    store.save(Memory("db-host", "Database host", "Primary is db1.", ("infra",), now, now))
+
+    memory, score = store.search("database")[0]
+    print(f"{memory.id}={score}")  # db-host=3
+
+    report = compact(store, ConcatSummarizer(), max_age=timedelta(days=30))
+    print(",".join(report.created_ids))  # compacted-deploy-20261101
+    print(",".join(m.id for m in store.list()))  # compacted-deploy-20261101,db-host
+    print(store.write_index().name)  # INDEX.md
 ```
 
 ## Documentation
