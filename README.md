@@ -1,7 +1,6 @@
 # agent-memory-files
 
-[![PyPI version](https://img.shields.io/pypi/v/trysac-agent-memory-files)](https://pypi.org/project/trysac-agent-memory-files/)
-[![License: MIT](https://img.shields.io/pypi/l/trysac-agent-memory-files)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Trysac/u027-agent-memory-files/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u027-agent-memory-files/actions/workflows/ci.yml)
 
 Agent memory stored as Markdown files with JSON-valued frontmatter, ranked keyword search, an index file and deterministic compaction
@@ -18,10 +17,12 @@ local-folder store: there are no cross-process locks, no embeddings and no netwo
 
 ## Install
 
+Not published to PyPI yet. Install it from GitHub:
+
 ```sh
-pip install trysac-agent-memory-files
+pip install "git+https://github.com/Trysac/u027-agent-memory-files"
 # or
-uv add trysac-agent-memory-files
+uv add "git+https://github.com/Trysac/u027-agent-memory-files"
 ```
 
 Requires Python 3.10 or newer. No runtime dependencies.
